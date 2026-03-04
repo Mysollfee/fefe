@@ -1,0 +1,106 @@
+========================================
+  REQUIREMENTS INSTALLATION GUIDE
+========================================
+
+У вас нет компиляторов! Нужно установить один из них:
+
+OPTION 1: Visual Studio (Recommended)
+--------------------------------------
+1. Скачайте Visual Studio 2022 Community (бесплатно):
+   https://visualstudio.microsoft.com/downloads/
+
+2. Запустите установщик
+
+3. Выберите "Desktop development with C++"
+
+4. Нажмите Install (потребуется ~7GB)
+
+5. После установки перезапустите компьютер
+
+6. Запустите QUICK_START.bat снова
+
+
+OPTION 2: MinGW (Lighter, faster)
+----------------------------------
+1. Скачайте MinGW-w64:
+   https://github.com/niXman/mingw-builds-binaries/releases
+   
+   Выберите файл:
+   x86_64-13.2.0-release-win32-seh-ucrt-rt_v11-rev1.7z
+
+2. Распакуйте в C:\mingw64
+
+3. Добавьте в PATH:
+   - Откройте "Edit system environment variables"
+   - Нажмите "Environment Variables"
+   - В "System variables" найдите "Path"
+   - Нажмите "Edit"
+   - Нажмите "New"
+   - Добавьте: C:\mingw64\bin
+   - Нажмите OK везде
+
+4. Перезапустите командную строку
+
+5. Проверьте: g++ --version
+
+6. Запустите QUICK_START.bat снова
+
+
+OPTION 3: Download Pre-compiled (Easiest)
+------------------------------------------
+Если не хотите компилировать сами:
+
+1. Скачайте готовые файлы:
+   - Loader.exe (usermode приложение)
+   - Driver.sys (kernel драйвер)
+
+2. Положите их в папку проекта
+
+3. Запустите install_driver.bat
+
+4. Запустите run.bat
+
+
+FOR DRIVER COMPILATION (Optional):
+-----------------------------------
+Для компиляции драйвера нужен WDK:
+
+1. Установите Visual Studio (см. Option 1)
+
+2. Скачайте Windows Driver Kit:
+   https://docs.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk
+
+3. Установите WDK (выберите версию для вашей Windows)
+
+4. Запустите "x64 Native Tools Command Prompt for VS"
+
+5. Перейдите в папку проекта: cd C:\path\to\project
+
+6. Запустите: build_driver.bat
+
+
+ALTERNATIVE: Use kdmapper (No WDK needed)
+------------------------------------------
+Если не хотите устанавливать WDK:
+
+1. Скачайте готовый Driver.sys
+
+2. Скачайте kdmapper:
+   https://github.com/TheCruZ/kdmapper/releases
+
+3. Положите kdmapper.exe в папку проекта
+
+4. Запустите install_driver.bat
+
+5. Выберите option 2 (kdmapper)
+
+
+NEXT STEPS:
+-----------
+После установки компилятора:
+
+1. Запустите QUICK_START.bat
+2. Выберите "1. Build Everything"
+3. Следуйте инструкциям
+
+========================================

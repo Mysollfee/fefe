@@ -1,0 +1,153 @@
+========================================
+  ERAFOX MINECRAFT HITBOX MODIFIER
+  Complete Setup Guide
+========================================
+
+REQUIREMENTS:
+-------------
+1. Windows 10/11 (64-bit)
+2. Visual Studio 2019/2022 (for compilation)
+3. Windows Driver Kit (WDK) - for driver compilation
+4. Minecraft Java Edition
+5. Administrator privileges
+
+INSTALLATION STEPS:
+-------------------
+
+STEP 1: Install Prerequisites
+------------------------------
+a) Install Visual Studio 2022 Community (free)
+   Download: https://visualstudio.microsoft.com/downloads/
+   - Select "Desktop development with C++"
+
+b) Install Windows Driver Kit (WDK)
+   Download: https://docs.microsoft.com/en-us/windows-hardware/drivers/download-the-wdk
+   - Install matching version for your Windows SDK
+
+STEP 2: Build the Project
+--------------------------
+Option A - Build Everything:
+   1. Double-click BUILD_ALL.bat
+   2. Follow the prompts
+
+Option B - Build Separately:
+   1. Run build_loader.bat (builds usermode app)
+   2. Run build_driver.bat (builds kernel driver)
+      - Must run from "x64 Native Tools Command Prompt"
+
+STEP 3: Install Driver
+----------------------
+Option A - Using kdmapper (Recommended for testing):
+   1. Download kdmapper.exe from:
+      https://github.com/TheCruZ/kdmapper/releases
+   2. Place kdmapper.exe in project folder
+   3. Run install_driver.bat as Administrator
+   4. Select option 2 (kdmapper)
+
+Option B - Using Service Manager (Requires test signing):
+   1. Run install_driver.bat as Administrator
+   2. Select option 3 (Enable test signing)
+   3. System will reboot
+   4. After reboot, run install_driver.bat again
+   5. Select option 1 (Service Manager)
+
+STEP 4: Find LocalPlayer Address
+---------------------------------
+1. Start Minecraft Java Edition
+2. Download Cheat Engine: https://www.cheatengine.org/
+3. Open Cheat Engine
+4. Click "Select a process" icon
+5. Find and select "javaw.exe"
+6. In "Value Type" select "Float"
+7. In "Scan Type" select "Exact Value"
+8. Enter value: 0.6
+9. Click "First Scan"
+10. Move your character in Minecraft
+11. Click "Next Scan" (value should still be 0.6)
+12. Repeat steps 10-11 until you have 1-5 addresses
+13. Double-click addresses to add to bottom panel
+14. Right-click address -> "Browse this memory region"
+15. Look for the stable address that doesn't change
+16. Note this address (e.g., 0x1A2B3C4D5E60)
+17. Subtract 0x60 to get Entity base address
+
+STEP 5: Run the Loader
+-----------------------
+1. Make sure Minecraft is running
+2. Run run.bat (or Loader.exe directly)
+3. Enter the LocalPlayer address from Step 4
+4. Use arrow keys to modify hitbox:
+   - UP: Increase hitbox
+   - DOWN: Decrease hitbox
+   - LEFT: Reset to default
+   - ESC: Exit
+
+TROUBLESHOOTING:
+----------------
+
+Problem: "Driver not found"
+Solution: 
+   - Make sure driver is loaded (check install_driver.bat)
+   - Run as Administrator
+   - Check DebugView for kernel messages
+
+Problem: "javaw.exe not found"
+Solution:
+   - Start Minecraft first
+   - Check Task Manager for process name
+   - Might be "java.exe" instead of "javaw.exe"
+
+Problem: "Failed to read memory"
+Solution:
+   - LocalPlayer address is wrong
+   - Use Cheat Engine to find correct address
+   - Offsets might be different for your Minecraft version
+
+Problem: Driver won't load
+Solution:
+   - Enable test signing (install_driver.bat option 3)
+   - Use kdmapper instead
+   - Check Windows Event Viewer for errors
+
+Problem: BSOD (Blue Screen)
+Solution:
+   - Driver has a bug
+   - Boot into Safe Mode
+   - Run uninstall_driver.bat
+   - Disable test signing: bcdedit /set testsigning off
+
+DEBUGGING:
+----------
+1. Download DebugView: https://docs.microsoft.com/en-us/sysinternals/downloads/debugview
+2. Run as Administrator
+3. Capture -> Capture Kernel
+4. You'll see "erafox: ..." messages from driver
+
+UNINSTALLATION:
+---------------
+1. Run uninstall_driver.bat as Administrator
+2. Delete project folder
+3. (Optional) Disable test signing:
+   bcdedit /set testsigning off
+   Reboot
+
+IMPORTANT NOTES:
+----------------
+- Use only for educational purposes
+- Don't use on public servers (you will be banned)
+- Anticheats detect memory modifications
+- Use at your own risk
+
+OFFSETS (may vary by version):
+-------------------------------
+Entity + 0x60 = width (float)
+Entity + 0x64 = height (float)
+
+For different Minecraft versions, offsets may change.
+Use Cheat Engine or ReClass.NET to find correct offsets.
+
+SUPPORT:
+--------
+Telegram: @erafox
+
+========================================

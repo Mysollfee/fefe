@@ -1,0 +1,157 @@
+========================================
+  ERAFOX MINECRAFT HITBOX MODIFIER
+  Quick Start Guide
+========================================
+
+✅ LOADER IS READY!
+   File: Loader.exe (449 KB)
+   Compiled with: MinGW g++ 15.2.0
+
+========================================
+  WHAT YOU NEED
+========================================
+
+1. ✅ Loader.exe - DONE!
+2. ⚠️  Driver.sys - Need to build or download
+3. ⚠️  Minecraft Java Edition
+4. ⚠️  Cheat Engine (to find addresses)
+
+========================================
+  OPTION 1: BUILD DRIVER (If you have WDK)
+========================================
+
+1. Run: START_HERE.bat
+2. Select option 1
+3. Follow the prompts
+
+OR manually:
+1. Run: build_driver.bat
+2. Run: install_driver.bat (as Admin)
+
+========================================
+  OPTION 2: USE PRE-BUILT DRIVER
+========================================
+
+If you don't have WDK:
+
+1. Download pre-built Driver.sys
+2. Place it in this folder
+3. Run: install_driver.bat (as Admin)
+4. Select option 2 (kdmapper)
+
+========================================
+  OPTION 3: SKIP DRIVER FOR NOW
+========================================
+
+You can test the loader interface:
+
+1. Run: Loader.exe
+2. It will show error "Driver not found"
+3. But you can see the interface
+
+========================================
+  FULL USAGE INSTRUCTIONS
+========================================
+
+STEP 1: Install Driver
+----------------------
+Run: install_driver.bat (as Administrator)
+Choose: Option 2 (kdmapper) - easiest
+
+STEP 2: Start Minecraft
+------------------------
+Launch Minecraft Java Edition
+
+STEP 3: Find LocalPlayer Address
+---------------------------------
+1. Open Cheat Engine
+2. Attach to javaw.exe
+3. Search for float value: 0.6
+4. Move in game
+5. Search again (should still be 0.6)
+6. Repeat until you have 1-5 addresses
+7. Find the stable one
+8. Subtract 0x60 from address
+
+Example:
+  Found address: 0x1A2B3C4D5E60
+  Entity base:   0x1A2B3C4D5E00
+
+STEP 4: Run Loader
+------------------
+1. Run: run.bat (or Loader.exe)
+2. Enter LocalPlayer address (without 0x)
+3. Use controls:
+   ↑ UP   - Increase hitbox (+0.2)
+   ↓ DOWN - Decrease hitbox (-0.2)
+   ← LEFT - Reset to default (0.6)
+   ESC    - Exit and restore
+
+========================================
+  TROUBLESHOOTING
+========================================
+
+Problem: "Driver not found"
+---------------------------
+Solution:
+- Make sure driver is installed
+- Run install_driver.bat as Admin
+- Check DebugView for kernel messages
+
+Problem: "javaw.exe not found"
+------------------------------
+Solution:
+- Start Minecraft first
+- Check Task Manager for process name
+- Might be "java.exe" instead
+
+Problem: "Failed to read memory"
+--------------------------------
+Solution:
+- LocalPlayer address is wrong
+- Use Cheat Engine to find correct address
+- Offsets might differ for your MC version
+
+Problem: Can't build driver
+----------------------------
+Solution:
+- Download pre-built Driver.sys
+- Or use kdmapper with unsigned driver
+- Or ask someone with WDK to build it
+
+========================================
+  IMPORTANT NOTES
+========================================
+
+⚠️  Use only for educational purposes
+⚠️  Don't use on public servers (ban risk)
+⚠️  Anticheats detect memory modifications
+⚠️  Use at your own risk
+
+========================================
+  FILES IN THIS PROJECT
+========================================
+
+✅ Loader.exe           - User application (READY)
+⚠️  Driver.sys           - Kernel driver (need to build)
+📄 Communication.h      - Shared structures
+📄 Driver.cpp           - Driver source code
+📄 Loader.cpp           - Loader source code
+
+🔧 START_HERE.bat       - Quick start wizard
+🔧 build_loader.bat     - Build loader
+🔧 build_driver.bat     - Build driver
+🔧 install_driver.bat   - Install driver
+🔧 run.bat              - Run loader
+
+📖 SETUP_GUIDE.txt      - Full setup guide
+📖 QUICK_GUIDE.txt      - This file
+📖 README.md            - Project documentation
+
+========================================
+  CONTACT
+========================================
+
+Telegram: @erafox
+
+========================================

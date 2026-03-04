@@ -1,0 +1,22 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Windows specific
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Source code
+*.cpp text
+*.h text
+*.c text
+
+# Documentation
+*.md text
+*.txt text
+
+# Binary files
+*.exe binary
+*.sys binary
+*.dll binary
+*.obj binary
+*.lib binary

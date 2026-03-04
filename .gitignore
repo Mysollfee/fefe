@@ -1,0 +1,35 @@
+# Compiled files
+*.exe
+*.sys
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+*.lib
+
+# Build directories
+build/
+Debug/
+Release/
+x64/
+
+# Visual Studio
+.vs/
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln
+*.suo
+
+# Logs
+*.log
+
+# Tools
+kdmapper.exe
+DebugView.exe
+
+# Temporary files
+*.tmp
+*.bak
+*~

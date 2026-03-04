@@ -1,0 +1,129 @@
+name: Build Erafox Driver
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:  # Позволяет запускать вручную
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Setup MSBuild
+      uses: microsoft/setup-msbuild@v1.1
+    
+    - name: Install Windows Driver Kit
+      shell: powershell
+      run: |
+        Write-Host "Installing WDK..." -ForegroundColor Cyan
+        
+        # Скачиваем WDK installer
+        $wdkUrl = "https://go.microsoft.com/fwlink/?linkid=2249371"
+        $installerPath = "$env:TEMP\wdksetup.exe"
+        
+        Write-Host "Downloading WDK..."
+        Invoke-WebRequest -Uri $wdkUrl -OutFile $installerPath
+        
+        Write-Host "Installing WDK (this may take 10-15 minutes)..."
+        Start-Process -FilePath $installerPath -ArgumentList "/quiet", "/norestart" -Wait
+        
+        Write-Host "WDK installed successfully!" -ForegroundColor Green
+    
+    - name: Setup Visual Studio environment
+      uses: ilammy/msvc-dev-cmd@v1
+      with:
+        arch: x64
+    
+    - name: Build Driver
+      shell: powershell
+      run: |
+        Write-Host "Building Erafox Driver..." -ForegroundColor Cyan
+        
+        # Создаем директорию для сборки
+        New-Item -ItemType Directory -Force -Path build | Out-Null
+        Set-Location build
+        
+        # Находим последнюю версию Windows SDK
+        $sdkPath = "C:\Program Files (x86)\Windows Kits\10"
+        $sdkVersions = Get-ChildItem "$sdkPath\Include" | Sort-Object Name -Descending
+        $latestSdk = $sdkVersions[0].Name
+        
+        Write-Host "Using Windows SDK: $latestSdk" -ForegroundColor Yellow
+        
+        $includeKm = "$sdkPath\Include\$latestSdk\km"
+        $includeShared = "$sdkPath\Include\$latestSdk\shared"
+        $libPath = "$sdkPath\Lib\$latestSdk\km\x64"
+        
+        # Компиляция
+        Write-Host "Compiling Driver.cpp..." -ForegroundColor Yellow
+        cl.exe /c /nologo /W3 /WX- /O2 /Oi `
+          /D NDEBUG /D _WIN64 /D _AMD64_ /D AMD64 /D _KERNEL_MODE=1 `
+          /Gm- /EHsc /MT /GS /fp:precise /Zc:wchar_t /Zc:forScope /Zc:inline `
+          /Fo"Driver.obj" /Fd"Driver.pdb" `
+          /external:W3 /Gd /TC /FC /errorReport:prompt `
+          /kernel `
+          /I"$includeKm" `
+          /I"$includeShared" `
+          ..\Driver.cpp
+        
+        if ($LASTEXITCODE -ne 0) {
+          Write-Host "Compilation failed!" -ForegroundColor Red
+          exit 1
+        }
+        
+        Write-Host "Compilation successful!" -ForegroundColor Green
+        
+        # Линковка
+        Write-Host "Linking Driver.sys..." -ForegroundColor Yellow
+        link.exe /ERRORREPORT:PROMPT /OUT:"Driver.sys" /NOLOGO `
+          /LIBPATH:"$libPath" `
+          ntoskrnl.lib hal.lib wdmsec.lib `
+          /MANIFEST:NO /Driver /SUBSYSTEM:NATIVE /ENTRY:"DriverEntry" `
+          /OPT:REF /OPT:ICF /INCREMENTAL:NO /RELEASE `
+          Driver.obj
+        
+        if ($LASTEXITCODE -ne 0) {
+          Write-Host "Linking failed!" -ForegroundColor Red
+          exit 1
+        }
+        
+        Write-Host "Driver.sys built successfully!" -ForegroundColor Green
+        
+        # Копируем в корень проекта
+        Copy-Item Driver.sys ..\ -Force
+        
+        # Показываем информацию о файле
+        $driverInfo = Get-Item Driver.sys
+        Write-Host ""
+        Write-Host "========================================" -ForegroundColor Cyan
+        Write-Host "Driver Information:" -ForegroundColor Cyan
+        Write-Host "========================================" -ForegroundColor Cyan
+        Write-Host "File: $($driverInfo.Name)"
+        Write-Host "Size: $($driverInfo.Length) bytes"
+        Write-Host "Path: $($driverInfo.FullName)"
+        Write-Host "========================================" -ForegroundColor Cyan
+    
+    - name: Upload Driver artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: erafox-driver
+        path: |
+          build/Driver.sys
+          Driver.sys
+        retention-days: 30
+    
+    - name: Create Release (on tag)
+      if: startsWith(github.ref, 'refs/tags/')
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          build/Driver.sys
+          Loader.exe
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
